@@ -1,0 +1,342 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,xcolor}
+\usepackage[letterpaper,textwidth=6.38in,top=0.96in,bottom=0.95in,headheight=15pt,headsep=20pt]{geometry}
+\definecolor{ink}{HTML}{153751}
+\definecolor{accent}{HTML}{00645F}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=ink,pdfauthor={dIHlHIb},
+ pdftitle={The first failure of Lin-DP for prefix networks with integer arrival times}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus .5pt minus .3pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\topic}[1]{\par\vspace{5pt}{\large\sffamily\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\heading}[2]{\noindent{\color{accent}\sffamily\bfseries\large #1}\quad
+ {\sffamily\bfseries\LARGE\color{ink}#2}\par\vspace{2pt}}
+\newcommand{\colrule}{{\color{accent}\hrule height .7pt}}
+\makeatletter
+\def\ps@note{\def\@oddhead{\small\sffamily\color{ink}PREFIX NETWORKS\hfill
+ INTEGER ARRIVAL TIMES}\let\@evenhead\@oddhead
+ \def\@oddfoot{\small\sffamily\color{ink}dIHlHIb\hfill\thepage}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\bfseries\color{ink}\fontsize{22}{25}\selectfont
+The first failure of Lin-DP for prefix networks\\
+with integer arrival times\par}
+{\sffamily\color{accent}GitHub user dIHlHIb\hfill 25 December 2026\par}
+\vspace{7pt}\colrule\vspace{7pt}
+
+Lin, Jiang, Sheng and Young [1] give a dynamic program for parallel prefix circuits.
+Romanov and Kaplun [2, \S8] assume that for every nonuniform integer profile and
+integer budget $D$, Lin-DP returns $s_{\le}(D)$ and an optimal witness. They leave
+proof of this premise of their bounded-span front algorithm to future work.
+
+\lead{Result.}The premise fails first at eight inputs. We prove by hand that Lin-DP is
+exact through seven, give a 14-gate optimum where it costs 15, and propagate the gap
+to every larger width. An independent finite computation also classifies all failures
+at eight. With allowances $w_i=D-a_i$, they occur exactly when
+\[
+ (w_1,w_2,w_3,w_4)=(2,3,4,5),\qquad
+ w_5,w_6\ge7,\quad w_7\ge6,\quad w_8=1 .
+\]
+Every such pair of costs is $(14,15)$. In particular the minimum span of a failing
+eight-input profile is six. No bound on the arrival span is needed for the proof.
+
+The obstruction is a choice about reuse. Combining a pair early can save a gate on
+one prefix. A later prefix may need the two inputs separately to meet its deadline.
+The dynamic program can discard that option even when the last output tree is unique.
+
+\topic{1\quad Model and recurrence}
+Use one-based indices in the matrix model of [2, \S2]. A width-$N$ network ($N\ge2$)
+computes every prefix of an ordered associative product. For each endpoint $r$, list the
+active starts in increasing order from 1 to $r$. Consecutive entries $u<v$ mean that
+gate $[u,r]$ joins the already available $[u,v-1]$ to $[v,r]$. A singleton $i$ is
+free and arrives at $a_i$. Each gate costs one and finishes one time unit after its
+later operand. Reuse is free. Minimize cost subject to every $[1,r]$ finishing by
+$D$. This is $s_{\le}(D)$ in [2, (11)], with value $+\infty$ for infeasibility.
+Arrivals and budgets are integers.
+A common time shift preserves the problem.
+
+A state has fresh inputs $X_1,\ldots,X_n$ preceded by $m$ blocks $C_1,\ldots,C_m$
+at times $D=p_0>p_1>\cdots>p_m\ge d$. For $m=0$ require only $D\ge d$.
+All old intervals are supplied, grouped to the right. Require the full prefixes through
+$X_v$ for $v<n$ by $D$, and the fresh product $X_1\cdots X_n$ by $d$.
+Initially $m=0$ and $d=D$. A leaf costs zero if on time and infinity otherwise.
+
+Split after any $X_i$, $1\le i<n$. Both fresh children have bound $d-1$. Leave
+the left context unchanged. Pay one for the parent and a charge $j$ for the prefix through
+$X_i$. With no old blocks use $j=0$ and pass just the left child at $d-1$ to the right.
+Otherwise choose
+\[
+ j=m\quad\text{or}\quad 1\le j<m\ \text{ with }\ p_j+1<p_{j-1}.
+\]
+Pass $C_1,\ldots,C_{j-1}$, the grouped block $C_j\cdots C_m$ at $p_j$ if $j=m$
+and $p_j+1$ otherwise, then the left child at $d-1$. Minimize total cost including
+both children over these choices.
+
+{\small\lead{Reading [1].}We use the split and context rules of \S\S3.4--3.5 with the leaf
+arrivals of \S3.7. The latter section prints $d$ at the end of the right context while
+specifying the same algorithm. We use $d-1$ as in \S3.5 and Figure~4. It is the child
+deadline. Appending $d$ can repeat $p_m=d$, violating the strict order required both
+there and in [2, Appendix F.3].\par}
+
+\newpage
+\heading{2}{A forced tree and a missing choice}
+Take $a=(5,4,3,2,0,0,1,6)$ and $D=7$. The following matrix gives an upper bound.
+Times include the free diagonal and follow the order of the starts in each row.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.03}
+\begin{tabular}{cllr}
+\toprule
+Endpoint & Active starts & Times & Gates\\
+\midrule
+1 & 1 & 5 & 0\\
+2 & 1, 2 & 6, 4 & 1\\
+3 & 1, 3 & 7, 3 & 1\\
+4 & 1, 2, 3, 4 & 6, 5, 4, 2 & 3\\
+5 & 1, 5 & 7, 0 & 1\\
+6 & 1, 5, 6 & 7, 1, 0 & 2\\
+7 & 1, 2, 3, 4, 5, 7 & 6, 5, 4, 3, 2, 1 & 5\\
+8 & 1, 8 & 7, 6 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Why 13 gates cannot suffice.}Expand the last output as an ordered full binary
+tree. Its leaf depths are bounded above by $W=(2,3,4,5,7,7,6,1)$. Give the root
+weight 128 and halve at each fork. The leaf weights must be at least
+$32,16,8,4,1,1,2,64$. They already sum to 128. Equality fixes every depth, and
+halving each consecutive group by weight fixes the tree
+\[
+ \bigl((1\ (2\ (3\ (4\ ((5\ 6)\ 7)))))\ 8\bigr).
+\]
+It supplies seven gates. The missing prefixes ending at 2 through 6 add five.
+With at most one extra gate, row 5 or row 6 has no extra. In that row the prefix
+uses $[1,4]$ on the left and either $5$ or $[5,6]$ on the right. Hence $[1,4]$
+is due by 6. Input 1 arrives at 5, so it must be the left child by itself. Similarly
+$[2,4]$ is due by 5 and input 2 arrives at 4. This forces both $[2,4]$ and
+$[3,4]$, two extras. The minimum is therefore 14.
+
+\lead{Why Lin-DP pays 15.}Write $b_i=D-p_i$ for context slacks, with $b_0=0$.
+A short choice $j<m$ needs $b_j>b_{j-1}+1$ and reduces the last retained slack by
+one. Append $D-d+1$ in every case. The forced tree has empty context at cuts 7
+and 1. At cut 2 the context $(2)$ forces charge 1 and passes $(2,3)$. Here are
+all continuations at cuts 3 and 4. Cut 5 is in the left child of cut 6, so both see
+the same context.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$j_3$ & $j_4$ & Context at 5 and 6 & Least $j_5+j_6$ & Sum at 3--6\\
+\midrule
+1 & 2 & $(1,4,5)$ & $2+2$ & 7\\
+2 & 1 & $(1,5)$ & $2+2$ & 7\\
+2 & 3 & $(2,3,4,5)$ & $1+1$ & 7\\
+\bottomrule
+\end{tabular}
+\end{center}
+The total is $7+1+7=15$. The matrix uses $[1,2]$ directly at output 3 and
+uses 1 and 2 separately again at output 4. Grouping them at cut 3 loses that option.
+
+\lead{Relevance to the front.}Input 8 forces delay at least 7. Ripple delay is 12,
+so the bound in [2, (16)] is $7+12=19$. The first feasible delay has deficiency
+$14+7-19=2$. It lies below the first equality delay, precisely where [2, Appendix F.4]
+calls Lin-DP.
+
+\newpage
+\heading{3}{Two reductions for small widths}
+
+Write $P_v=X_1\cdots X_v$ for the fresh prefix and $F_v$ for the prefix including
+the old blocks. In an auxiliary matrix count only new gates. Its final row starts
+at $X_1$, since anything before that start would be unused.
+
+\lead{Soundness.}Every finite trace of the recurrence produces a matrix of the
+stated cost. Induct on $n$, with a leaf immediate. At a split let $A=P_i$ be
+the left result. For $m>0$ prepend the starts $C_1,\ldots,C_j$ to the left
+solution's final row. Its first new join from the right uses $C_j\cdots C_m$
+and $A$. The other joins add the preceding blocks singly. In the right context
+the retained block times strictly decrease by the choice of $j$. Each right-associated
+product of at least two blocks is ready by one plus its first block's time.
+Thus $F_i$ is ready by $D$ and all intervals of the new context are supplied by
+old intervals or the new chain. When $m=0$, $F_i=A$ is already available.
+
+Expand these blocks in the right solution. Consecutive starts still have their
+required companions, since all cells internal to a substituted block end earlier.
+Using $A$ at its deadline $d-1$ is safe even if it arrives earlier. All gates of
+the right solution end after $i$. In the last row add just the parent joining $A$
+to the fresh right result. This proves the cost and feasibility assertions and
+allows reconstruction by recording minimizing choices.
+
+\lead{Converse.}For $n+D-d\le7$ we show that every feasible auxiliary matrix
+admits a trace of at most its cost. Induct lexicographically on $(n,m)$, starting
+with $n=1$. Two reductions apply before we need the number seven.
+
+\topic{A first block at $D-1$}
+If $p_1=D-1$, each of the $n-1$ proper full prefixes has to join $C_1$ alone
+at its last gate. Strip those gates and that block. Reduce $D$ by one and keep
+$d$ fixed. Apply induction. To restore $C_1$, increase every charge $j$ by one,
+including zero. A gap comparison with the former outer bound now compares to
+the time of $C_1$. Both child updates agree under this change. The $n-1$ splits
+pay exactly for the removed gates.
+
+\topic{At most one old block}
+Choose the largest $i<n$ for which $P_i$ exists by $d-1$. The final gate of
+$P_n$ guarantees such an $i$. Rows through $i$ give the left solution after
+reserving $F_i$'s gate if $m=1$. It joins $C_1$ directly to $P_i$ and pays
+the charge $j=1$. With $m=0$ the charge is zero.
+
+For the right solution discard the gate computing $P_n$.
+In every row $r>i$ keep $C_1$ if present, rename $X_1$ as $A$ at time $d-1$,
+and map starts $X_2,\ldots,X_{i+1}$ to $X_{i+1}$, coalescing ties. Keep all
+later starts. The discarded gate split after some $k\le i$, so its right child
+started at $X_{k+1}$ and projects to the required final start $X_{i+1}$.
+
+Process projected rows in order from the diagonal back. At and beyond $X_{i+1}$
+the projected time is at most that of the rightmost representative of each
+start. Indeed, its companion projects in an earlier row, where using a still
+farther right representative can only help. This induction starts at singletons
+and puts the new final result within $d-1$.
+
+In a proper later row $r$ retaining $A$, the original $P_r$ took at least $d$ by
+maximality and integrality. If the next start is now $X_{i+1}$, the new left
+operand $A$ fits at $d-1$. A later successor uses an already projected $P$.
+For a retained $C_1$ the possible left operands are $C_1$ alone, the supplied
+$C_1 A$, or a previously projected full prefix. In the middle case the original
+companion already contained $C_1$ and a fresh input, so took at least $p_1+1$.
+This covers all starts, including signals used in several rows across the cut.
+
+\newpage
+\heading{4}{Completing the induction}
+
+No projected row grows. The discarded gate and reserved charge pay for the
+split. Both children lose at least one fresh input while $D-d$ increases by one,
+so the induction applies to both.
+
+\topic{The residual forest}
+Now $m\ge2$ and $b_1=D-p_1\ge2$. Thus $D-d\ge3$ and $n\le4$. Fix the tree
+$T$ of $P_n$ in the matrix. Its $n-1$ gates and the $n-1$ proper full outputs
+are disjoint. Call any further gates extras. Following $T$ in the recurrence
+meets the leaf bounds and costs $j-1$ extras per split.
+
+For each boundary $v$ between $X_v$ and $X_{v+1}$ take their lowest common
+ancestor in $T$. Its left child is the largest tree interval ending at $v$.
+Indeed, any larger interval of $T$ containing that child would also contain
+$X_{v+1}$. If the child begins at $X_{u+1}$, make $v$ a child of $u$ for $u>0$ and
+a root for $u=0$. These edges form a forest since $u<v$. A root sees the
+initial context. Each child sees its parent's right context, since that parent
+was the last right turn on the path to the split.
+
+If row $v$ has no extra, consecutive starts force the output to join $F_u$ to
+that largest interval. Here $F_0$ denotes the supplied old product. Every $F_u$
+takes at least $p_1+1$. If $b_1=2$, an extra-free row therefore finishes at $D$,
+so two adjacent vertices cannot both have extra-free rows.
+
+\lead{Zero or one edge.}Use $j=1$ throughout if there are no edges, or if
+there is one and $b_1\ge3$. In the latter case the child still has first slack
+at least 2. With one edge and $b_1=2$ an extra is necessary. Choose $j=1$ at
+the roots and $j=2$ at the child, whose context has length two.
+
+\lead{Two edges.}Here $n=4$ and the slacks must be $(2,3)$. For a root
+with two children pay the necessary extra at the root, using $j=2$, then
+$j=1$ at each child. For a chain $1\to2\to3$ a single extra would have to be
+in row 2. Row 3 would need $F_2$ by $D-1$. The times $D-2,D-3$ force the two
+old blocks to be taken singly in succession. Both $C_2 X_1 X_2$ and $X_1 X_2$
+are extras, since the largest tree interval ending at 2 is $X_2$. Two suffice
+with charges $1,2,2$ on contexts with slacks $(2,3),(1,4),(1,4,5)$.
+
+This exhausts forests on at most three vertices. At the initial state $d=D$,
+so soundness and the converse give exactness through width seven, including
+infeasibility.
+
+\lead{What changes at eight.}Take the left child at cut 7 and the right children
+at 1 and 2. The slacks are $(2,3)$ and the five fresh inputs are 3 through 7.
+The forest has edges $3\to4$, $4\to5$, $4\to6$ in original indices.
+The matrix spends two extras at 4 to serve both children, even though output 3
+finishes at the deadline. Lin-DP pays seven for these four cuts (page 2),
+or three extras.
+
+\topic{Every larger width}
+Prepend an input available at the old deadline $D$ and increase the deadline
+to $D+1$. Each of the $n$ old prefixes must now join that input last, so deleting
+and restoring these gates proves that the optimum rises by $n$. Lin-DP must
+split after the new input. Its right call has a first block at the new deadline
+minus one. The stripping correspondence is bijective here, since $j=1$ is
+forbidden when another block follows it. The root and $n-1$ surcharges add
+exactly $n$. At each width $N\ge8$ this gives a profile at deadline $N-1$
+with optimum $14+\sum_{k=8}^{N-1}k$ and Lin-DP cost one higher.
+The arrival span grows with $N$.
+
+\newpage
+\heading{5}{A finite check for all integer arrivals}
+The classification on page 1 uses the following reproducible computation.
+For each matrix $M$ record $h_i(M)$, the maximum path length from input $i$ to
+\emph{any} output. Feasibility is equivalent to $h(M)\le w$ coordinatewise by
+the unit-delay rule. For each distinct $h$ retain the least cost $c(h)$ among
+matrices with that vector.
+
+Independently enumerate every trace of the recurrence before testing leaf
+times. Its only dependence on arrivals is the leaf tests, so a trace with
+final-tree depths $t$ is available precisely when $t\le w$. Context comparisons
+are unchanged if the outer deadline is set to zero and the other bounds shifted
+with it. Write $L(w)$ for the minimum trace cost with $t\le w$.
+
+\lead{Coverage test.}If a feasible query loses, take an optimal matrix with
+vector $h\le w$. Then $c(h)$ equals the optimum and
+$L(h)\ge L(w)>c(h)$. Thus it suffices to find all vectors with $L(h)>c(h)$.
+This avoids a cutoff on the arrival times.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+Width & Matrices & Distinct $h$ & Traces & Distinct $t$ & $L(h)>c(h)$\\
+\midrule
+2 & 1 & 1 & 1 & 1 & 0\\
+3 & 2 & 2 & 2 & 2 & 0\\
+4 & 7 & 6 & 5 & 5 & 0\\
+5 & 43 & 25 & 15 & 14 & 0\\
+6 & 471 & 113 & 53 & 42 & 0\\
+7 & 9\,296 & 567 & 217 & 132 & 0\\
+8 & 332\,632 & 2\,971 & 1\,011 & 429 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program \texttt{check.py} extends each row backwards by every smaller
+start whose companion exists. Every legal row has exactly one such construction.
+Starting with distance zero at outputs, a reverse traversal propagates each
+gate's distance plus one to both operands by maximum. The trace enumeration
+tries every split and permitted $j$. It also matches all emitted gates, including
+their splits, to an enumerated matrix and checks $h=t$ for each trace.
+
+\lead{The exceptional region.}The single miss is $h=W$, $c(W)=14$,
+$L(W)=15$. A losing query must therefore have $w\ge W$ and optimum 14.
+Increasing just coordinate $1,2,3,4$ or $8$ of $W$ by one gives respective
+trace minima $11,13,13,14,12$. By monotonicity none of those increases can be
+present in a loss. Any path has length at most seven since intervals strictly
+grow. Thus allowances above seven can be capped at seven for both searches.
+The only remaining capped vector besides $W$ raises its seventh coordinate to
+seven. Direct minimization there still gives 14 and 15. This proves both
+directions of the classification.
+
+\topic{Limits and review}
+The result concerns the stated matrix model and recurrence. It leaves the
+conditional implication in [2, Theorem~14] intact and gives no lower bound on
+the complexity of other algorithms. It makes no claim about software defaults,
+physical timing or the frequency of failures. Proofs, programs and text were
+produced with heavy use of AI systems. One independent AI review re-derived the
+proofs. No human expert or journal has reviewed them.
+
+\topic{References}
+{\small
+[1] S. Lin, B. Jiang, W. Sheng and E. F. Y. Young.
+\href{https://doi.org/10.1145/3649329.3655935}{Size-Optimized Depth-Constrained Large Parallel Prefix Circuits}.
+DAC, 2024. \href{https://shijulin.github.io/files/966_Camera_Ready_Paper.pdf}{Author PDF}.
+
+[2] S. Romanov and D. Kaplun.
+\href{https://arxiv.org/abs/2612.23095v1}{Zonal Decomposition and Polynomial-Time Algorithms for Size--Delay Fronts of Prefix Networks with Real Arrival Times}.
+arXiv:2612.23095v1, 2026.\par}
+\end{document}
