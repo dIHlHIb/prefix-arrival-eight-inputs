@@ -102,3 +102,9 @@ has reviewed them.
 
 [MIT for code and CC BY 4.0 for text and witness data](LICENSE).
 Citation metadata is in [CITATION.cff](CITATION.cff).
+
+## Partial Lean proof
+
+Lean proves that Lin-DP is exact at widths 2 through 7 for all integer arrival times and budgets, and that at width 8 the example above has optimum 14 while Lin-DP needs 15. So the first failure is at eight inputs. The classification of all width-eight failures, the examples at larger widths and the front statements are **not** proved in Lean.
+
+Run `sh check.sh` with Python 3 and Lean 4.19.0 on PATH, or set `LEAN` to the executable. It takes a few seconds. See [STATUS.md](STATUS.md) for the statement comparison and the theorems that rely on native evaluation.
